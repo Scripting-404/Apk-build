@@ -13,7 +13,7 @@ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const hl=t=>t.replace(/(--\[\[[\s\S]*?\]\]|--.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(local|function|end|if|then|else|elseif|for|while|do|return|in|and|or|not|nil|true|false|repeat|until|break|continue)\b|\b(\d+(?:\.\d+)?)\b|([&<])/g,
 (m,c,s,k,n,x)=>c?`<u>${esc(c)}</u>`:s?`<s>${esc(s)}</s>`:k?`<i>${k}</i>`:n?`<b class="n">${n}</b>`:esc(x));
 const size=t=>(new TextEncoder().encode(t).length/1024).toFixed(1)+' KB';
-function show(){$('preview').innerHTML=hl(code.split('\n').slice(0,60).join('\n'));$('lines').textContent=code.split('\n').length.toLocaleString();$('size').textContent=size(code);$('runs').textContent=localStorage.runs||'–'}
+function show(){$('preview').innerHTML=hl(code.split('\n').slice(0,60).join('\n'));$('lines').textContent=code.split('\n').length.toLocaleString();$('size').textContent=size(code)}
 async function load(){try{const r=await http('GET',RAW+CODE+'?t='+Date.now());if(r.s!=200)throw'HTTP '+r.s;code=r.t;show()}catch(e){$('preview').textContent='Could not load the script: '+e+'. Tap refresh.'}}
 function ask(title,value=''){return new Promise(done=>{$('dt').textContent=title;$('dv').value=value;const end=v=>{$('dlg').close();done(v)};$('dNo').onclick=()=>end(null);$('dOk').onclick=()=>end($('dv').value.trim());$('dlg').oncancel=e=>{e.preventDefault();end(null)};$('dlg').showModal()})}
 function area(i){const a=document.createElement('textarea');a.value=blocks[i];a.spellcheck=false;a.rows=blocks[i].split('\n').length;a.oninput=()=>{blocks[i]=a.value;a.rows=a.value.split('\n').length;dirty=true};return a}
@@ -29,9 +29,20 @@ $('bFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f){setCode(await f.text());dirty=true;say('Imported '+f.name)}e.target.value=''};
 $('bLink').onclick=async()=>{const u=await ask('Raw link');if(!u)return;try{const r=await http('GET',u);if(r.s!=200||/^\s*<(!doctype|html)/i.test(r.t))throw'Not a raw code link';setCode(r.t);dirty=true;say('Code imported')}catch(e){say(e)}};
 $('bCopy').onclick=()=>navigator.clipboard.writeText(LOADER).then(()=>say('Loader copied'));
-$('bRef').onclick=load;
+$('bRef').onclick=()=>{load();runs()};
 $('bKey').onclick=async()=>{const v=await ask('GitLab token (api scope)');if(v!==null){localStorage.token=v;say('Token saved on this phone')}};
-$('bRuns').onclick=async()=>{const v=await ask('Total runs',localStorage.runs||'');if(v!==null){localStorage.runs=v;show()}};
+const STATS='https://pasteblox.com/s/n4jbhgrec7';
+const parseRuns=h=>h.match(/id="runs-h"[\s\S]{0,300}?>([\d.,]+[kKmM]?) in 30 days<[\s\S]{0,400}?text-2xl[^>]*>([\d.,]+[kKmM]?)</);
+let busy=false;
+async function runs(){if(busy)return;busy=true;
+ try{const r=await http('GET',STATS+'?t='+Date.now()),m=r.s==200&&parseRuns(r.t);if(!m)throw r.s==200?'page layout changed':'HTTP '+r.s;
+  if($('runs').textContent!==m[2]){$('runs').textContent=m[2];$('runs').classList.remove('tick');void $('runs').offsetWidth;$('runs').classList.add('tick')}
+  $('month').textContent=m[1];$('status').textContent='Live, updated '+new Date().toLocaleTimeString()}
+ catch(e){$('status').textContent='Not updated: '+e}finally{busy=false}}
+$('bRuns').onclick=runs;
+setInterval(()=>{if(!document.hidden&&$('editor').classList.contains('off'))runs()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)runs()});
+runs();
 async function file(path){const r=await http('GET',`${API}/files/${path}?ref=main&t=${Date.now()}`);if(r.s==404)return null;if(r.s!=200)throw'GitLab '+r.s+' while reading '+path;const j=JSON.parse(r.t);j.text=new TextDecoder().decode(Uint8Array.from(atob(j.content),c=>c.charCodeAt(0)));return j}
 const SEED=[[31,'26','11','Update'],[30,'26','11','Update'],[29,'20','11','Update icons'],[28,'09','11','Update ui'],[27,'30','10','Deobfuscator']].map(([v,d,m,c])=>({label:'v'+v,uploadedAt:`2026-${m}-${d}T00:00:00Z`,changelog:c}));
 $('bUp').onclick=async()=>{
