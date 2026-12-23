@@ -1,0 +1,17 @@
+[package]
+name = "nl-studio"
+version = "1.0.0"
+edition = "2021"
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+[profile.dev]
+opt-level = 2
+debug = false
+strip = true

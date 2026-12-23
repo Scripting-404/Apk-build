@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#060b16;--card:#0f1828;--line:#1e2c45;--fg:#e8f1ff;--dim:#8495b3;--blue:#039be5}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:14px system-ui;height:100vh;overflow:hidden}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;padding:16px;transition:.3s;background:var(--bg)}
+.off{opacity:0;transform:translateX(40px);pointer-events:none}
+header,.row{display:flex;gap:8px;align-items:center}h1{font-size:20px;flex:1}
+button{display:flex;gap:8px;align-items:center;justify-content:center;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;transition:transform .15s}
+button:active{transform:scale(.94)}.main{background:var(--blue);border-color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+code,pre,textarea{font:12px/1.5 monospace}
+#src{position:relative;flex:1;overflow:hidden;background:#03060d}#src pre{padding:12px}
+#src:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,var(--bg) 85%);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(transparent,#000 60%)}
+.stats{margin-top:-90px;position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--dim)}.stat b{color:var(--fg);font-size:16px}.stat svg{color:var(--blue)}
+#blocks{flex:1;overflow:auto;background:#03060d;border-radius:12px}
+textarea{width:100%;display:block;background:none;color:var(--fg);border:0;outline:0;padding:0 10px;resize:none;white-space:pre;overflow-y:hidden}
+#blocks pre{padding:0 10px;overflow-x:auto}
+i{font-style:normal;color:#64b5f6}s{text-decoration:none;color:#8bd49c}u{text-decoration:none;color:#5d6e8c}b.n{font-weight:400;color:#f0b35a}
+dialog{margin:auto;width:90%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:20px}
+dialog[open]{animation:pop .25s}@keyframes pop{from{transform:scale(.85);opacity:0}}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+dialog textarea,input{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;font:14px system-ui;white-space:pre-wrap}
+#msg{position:fixed;left:16px;right:16px;top:12px;z-index:9;background:var(--blue);padding:12px;border-radius:12px;transition:.3s;transform:translateY(-200%)}#msg.on{transform:none}
+</style>
+<div id="home" class="page">
+ <header><h1>Neverlose UI</h1><button id="bRef" aria-label="Refresh"></button><button id="bKey" aria-label="GitLab token"></button></header>
+ <div class="card row"><code id="loader" style="flex:1;overflow:auto;white-space:nowrap"></code><button id="bCopy" aria-label="Copy loader"></button></div>
+ <div id="src" class="card"><pre id="preview">Loading…</pre></div>
+ <div class="stats">
+  <button class="card stat" id="bRuns"><span data-i="play"></span><b id="runs">–</b>Runs (manual)</button>
+  <div class="card stat"><span data-i="code"></span><b id="lines">–</b>Lines</div>
+  <div class="card stat"><span data-i="disk"></span><b id="size">–</b>Storage</div>
+ </div>
+ <button class="main" id="bEdit"></button>
+</div>
+<div id="editor" class="page off">
+ <header><button id="bBack"></button><h1></h1><button id="bSyn">Syntax off</button></header>
+ <div class="row"><button id="bFile" style="flex:1"></button><button id="bLink" style="flex:1"></button></div>
+ <div id="blocks"></div>
+ <button class="main" id="bUp"></button>
+</div>
+<input type="file" id="file" hidden>
+<dialog id="dlg"><h3 id="dt"></h3><textarea id="dv" rows="4"></textarea><div class="row" style="justify-content:flex-end"><button id="dNo">Back</button><button id="dOk" class="main">Enter</button></div></dialog>
+<div id="msg"></div>
+<script src="app.js"></script>

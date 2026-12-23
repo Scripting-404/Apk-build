@@ -1,0 +1,4 @@
+{"productName":"NL Studio","version":"1.0.0","identifier":"com.scripting404.nlstudio",
+"build":{"frontendDist":"../ui"},
+"app":{"withGlobalTauri":true,"windows":[{"title":"NL Studio"}],"security":{"csp":null}},
+"bundle":{"active":true,"icon":["icons/icon.png"]}}
