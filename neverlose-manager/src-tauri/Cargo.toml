@@ -1,0 +1,15 @@
+[package]
+name = "nlm"
+version = "1.0.0"
+edition = "2021"
+[lib]
+name = "nlm_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+[build-dependencies]
+tauri-build = "2"
+[dependencies]
+tauri = "2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+[profile.release]
+lto = true
+strip = true
