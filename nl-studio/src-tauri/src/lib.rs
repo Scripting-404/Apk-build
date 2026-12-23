@@ -2,9 +2,10 @@
 async fn http(method: String, url: String, token: Option<String>, body: Option<String>) -> Result<(u16, String), String> {
     if !url.starts_with("https://") { return Err("Only https links are allowed".into()); }
     let m = reqwest::Method::from_bytes(method.as_bytes()).map_err(|e| e.to_string())?;
-    let mut r = reqwest::Client::builder().user_agent("Mozilla/5.0 (Android) NLStudio/1.1").build().map_err(|e| e.to_string())?.request(m, &url);
+    let mut r = reqwest::Client::builder().user_agent("NLStudio/1.2").build().map_err(|e| e.to_string())?.request(m, &url);
     if let Some(t) = token {
         if url.starts_with("https://gitlab.com/api/") { r = r.header("PRIVATE-TOKEN", t); }
+        else if url.starts_with("https://pasteblox.com/api/") { r = r.header("x-api-key", t); }
     }
     if let Some(b) = body { r = r.header("Content-Type", "application/json").body(b); }
     let res = r.send().await.map_err(|e| e.to_string())?;

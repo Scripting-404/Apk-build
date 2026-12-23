@@ -8,7 +8,7 @@ for(const[id,i,t]of[['bRef','refresh'],['bKey','key'],['bCopy','copy'],['bEdit',
 $('loader').textContent=LOADER;
 let code='',blocks=[],shown=0,syntax=false,dirty=false,timer;
 function say(t){$('msg').textContent=t;$('msg').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('msg').classList.remove('on'),3500)}
-async function http(method,url,body){const[s,t]=await window.__TAURI__.core.invoke('http',{method,url,body:body||null,token:localStorage.token||null});return{s,t}}
+async function http(method,url,body){const[s,t]=await window.__TAURI__.core.invoke('http',{method,url,body:body||null,token:(url.startsWith('https://pasteblox.com/')?localStorage.pbx:localStorage.token)||null});return{s,t}}
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const hl=t=>t.replace(/(--\[\[[\s\S]*?\]\]|--.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(local|function|end|if|then|else|elseif|for|while|do|return|in|and|or|not|nil|true|false|repeat|until|break|continue)\b|\b(\d+(?:\.\d+)?)\b|([&<])/g,
 (m,c,s,k,n,x)=>c?`<u>${esc(c)}</u>`:s?`<s>${esc(s)}</s>`:k?`<i>${k}</i>`:n?`<b class="n">${n}</b>`:esc(x));
@@ -31,15 +31,17 @@ $('bLink').onclick=async()=>{const u=await ask('Raw link');if(!u)return;try{cons
 $('bCopy').onclick=()=>navigator.clipboard.writeText(LOADER).then(()=>say('Loader copied'));
 $('bRef').onclick=()=>{load();runs()};
 $('bKey').onclick=async()=>{const v=await ask('GitLab token (api scope)');if(v!==null){localStorage.token=v;say('Token saved on this phone')}};
-const STATS='https://pasteblox.com/s/n4jbhgrec7';
-const parseRuns=h=>h.match(/id="runs-h"[\s\S]{0,300}?>([\d.,]+[kKmM]?) in 30 days<[\s\S]{0,400}?text-2xl[^>]*>([\d.,]+[kKmM]?)</);
+const STATS='https://pasteblox.com/api/v1/scripts/n4jbhgrec7?versions=0';
 let busy=false;
-async function runs(){if(busy)return;busy=true;
- try{const r=await http('GET',STATS+'?t='+Date.now()),m=r.s==200&&parseRuns(r.t);if(!m)throw r.s==200?'page layout changed':'HTTP '+r.s;
-  if($('runs').textContent!==m[2]){$('runs').textContent=m[2];$('runs').classList.remove('tick');void $('runs').offsetWidth;$('runs').classList.add('tick')}
-  $('month').textContent=m[1];$('status').textContent='Live, updated '+new Date().toLocaleTimeString()}
- catch(e){$('status').textContent='Not updated: '+e}finally{busy=false}}
-$('bRuns').onclick=runs;
+async function runs(){if(!localStorage.pbx){$('status').textContent='Tap to add your pasteblox API key';return}if(busy)return;busy=true;
+ try{const r=await http('GET',STATS);if(r.s!=200)throw'HTTP '+r.s;const d=JSON.parse(r.t).script;
+  if(!d.viewer?.canEdit){$('status').textContent='This key does not own the script. Hold to change it';return}
+  const n=d.fetchCount.toLocaleString();if($('runs').textContent!==n){$('runs').textContent=n;$('runs').classList.remove('tick');void $('runs').offsetWidth;$('runs').classList.add('tick')}
+  $('month').textContent=d.viewCount.toLocaleString();$('status').textContent='Live, updated '+new Date().toLocaleTimeString()}
+ catch(e){$('status').textContent='Not updated: '+e+'. Hold to change the key'}finally{busy=false}}
+async function setKey(){const v=await ask('pasteblox API key');if(v!==null){localStorage.pbx=v;runs()}}
+$('bRuns').onclick=()=>localStorage.pbx?runs():setKey();
+$('bRuns').oncontextmenu=e=>{e.preventDefault();setKey()};
 setInterval(()=>{if(!document.hidden&&$('editor').classList.contains('off'))runs()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)runs()});
 runs();
