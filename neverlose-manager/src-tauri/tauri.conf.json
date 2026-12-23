@@ -1,4 +1,0 @@
-{ "productName": "NL Manager", "version": "1.0.0", "identifier": "com.scripting404.nlmanager",
-  "build": { "frontendDist": "../ui" },
-  "app": { "withGlobalTauri": true, "windows": [{ "title": "NL Manager" }], "security": { "csp": null } },
-  "bundle": { "active": true, "icon": ["icons/icon.png"] } }
